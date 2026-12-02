@@ -138,17 +138,6 @@
   font-weight: 500;
 }
 
-.achievement-success-banner {
-  background: #ecfdf5;
-  border: 1px solid #34d399;
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  color: #065f46;
-  font-size: 14px;
-  font-weight: 500;
-}
-
 /* Modal Styles */
 .pm-select {
   width: 100%;
@@ -167,15 +156,4 @@
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-}
-
-.modal-success-message {
-  background: #ecfdf5;
-  border: 1px solid #34d399;
-  border-radius: 8px;
-  padding: 10px 14px;
-  margin-bottom: 8px;
-  color: #065f46;
-  font-size: 13px;
-  font-weight: 500;
 }

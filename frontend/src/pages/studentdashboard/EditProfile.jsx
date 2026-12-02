@@ -1,6 +1,7 @@
 import getCroppedImg from "../../utils/cropImage";
 import ImageCropper from "../../components/ImageCropper";
 import ThemeToggle from "../../components/ThemeToggle.jsx";
+import useToast from "../../components/useToast.js";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -79,6 +80,7 @@ export default function ProfileTab({
   isLoading: initialLoading = false,
   onProfileChange
 }) {
+  const showToast = useToast();
   const { tab, beltId } = useParams();
   const navigate = useNavigate();
   // URL is the source of truth: back/forward + deep links always render the
@@ -154,36 +156,11 @@ export default function ProfileTab({
 
   const [isLoading, setIsLoading] = useState(initialLoading);
   const [isSaving, setIsSaving] = useState(false);
-  const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState("error");
-  const [isExiting, setIsExiting] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
 
   const getProp = (snakeKey, camelKey, fallback = "") => {
     const val = profile?.[snakeKey] ?? profile?.[camelKey];
     return val !== null && val !== undefined && val !== "" ? val : fallback;
-  };
-
-  useEffect(() => {
-    if (!toastMessage) return;
-    setIsExiting(false);
-    const displayTimer = setTimeout(() => setIsExiting(true), 10000);
-    return () => clearTimeout(displayTimer);
-  }, [toastMessage]);
-
-  useEffect(() => {
-    if (!isExiting) return;
-    const exitTimer = setTimeout(() => {
-      setToastMessage("");
-      setIsExiting(false);
-    }, 400);
-    return () => clearTimeout(exitTimer);
-  }, [isExiting]);
-
-  const showToast = (msg, type = "error") => {
-    setIsExiting(false);
-    setToastType(type);
-    setToastMessage(msg);
   };
 
   useEffect(() => {
@@ -438,6 +415,7 @@ export default function ProfileTab({
     try {
       await navigator.clipboard.writeText(String(rawId));
       setCopiedId(true);
+      showToast("User ID copied.", "success");
       setTimeout(() => setCopiedId(false), 2000);
     } catch (error) {
       console.error("Failed to copy ID:", error);
@@ -486,15 +464,6 @@ export default function ProfileTab({
       )}
 
       <div className="pm-layout">
-        {toastMessage && (
-          <div className={`error-toast ${toastType === "success" ? "success-toast" : ""} ${isExiting ? "slide-out" : ""}`}>
-            <div className="error-icon-box">
-              {toastType === "success" ? "✓" : "!"}
-            </div>
-            <span>{toastMessage}</span>
-          </div>
-        )}
-
         {(mobileOpen || mobileClosing) && (
           <button
             type="button"
@@ -918,6 +887,7 @@ export default function ProfileTab({
                 <SettingsTab
                   email={getProp("kalvium_email", "kalviumEmail")}
                   initialEnabled={profile.email_inactivity_notifications_enabled}
+                  showToast={showToast}
                   onPreferenceChange={(enabled) =>
                     handleProfileChange("email_inactivity_notifications_enabled", enabled)
                   }
@@ -1021,26 +991,25 @@ function ProjectsTab() {
   );
 }
 
-function SettingsTab({ email, initialEnabled, onPreferenceChange }) {
+function SettingsTab({ email, initialEnabled, onPreferenceChange, showToast }) {
   const [enabled, setEnabled] = useState(initialEnabled !== false);
   const [saving, setSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   const handleToggle = async (event) => {
     const nextEnabled = event.target.checked;
     const previousEnabled = enabled;
     setEnabled(nextEnabled);
     setSaving(true);
-    setErrorMessage("");
 
     try {
       const savedEnabled = await saveEmailNotificationPreference(nextEnabled);
       setEnabled(savedEnabled !== false);
       onPreferenceChange(savedEnabled !== false);
+      showToast("Email preference updated.", "success");
     } catch (error) {
       console.error("Failed to save student email preference:", error);
       setEnabled(previousEnabled);
-      setErrorMessage("Could not save your preference. Please try again.");
+      showToast("Could not save your preference. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -1083,7 +1052,6 @@ function SettingsTab({ email, initialEnabled, onPreferenceChange }) {
       </div>
 
       {saving && <p className="pm-settings-status" role="status">Saving preference…</p>}
-      {errorMessage && <p className="pm-settings-error" role="alert">{errorMessage}</p>}
       {email && (
         <p className="pm-linked-email">
           Account linked email: <strong>{email}</strong>

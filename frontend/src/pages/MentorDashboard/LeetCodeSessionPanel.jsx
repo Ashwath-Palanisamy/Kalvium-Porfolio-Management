@@ -5,6 +5,7 @@ import {
   AlertCircle, AlertTriangle, RefreshCw, Activity, Download, Users,
   FileText, ChevronDown, History, Pause, Timer, X, ExternalLink
 } from "lucide-react";
+import useToast from "../../components/useToast.js";
 import {
   getLeetcodeSession,
   getLeetcodeSessionReports,
@@ -1005,6 +1006,7 @@ function ActivityTimelineChart({ activityData, totalCount }) {
 }
 
 export default function LeetCodeSessionPanel({ squads, assignedStudents, onStudentUpdate, onSessionEnded }) {
+  const showToast = useToast();
   const AUTO_REFRESH_SECONDS = 45;
   const MAX_AUTO_RETRIES = 3;
   const RETRY_DELAY_SECONDS = 10;
@@ -1124,7 +1126,7 @@ export default function LeetCodeSessionPanel({ squads, assignedStudents, onStude
   // Writes the snapshot to a real .xlsx file entirely in the browser
   const downloadSessionReport = (report) => {
     if (!report || !Array.isArray(report.rows) || report.rows.length === 0) {
-      setError("Nothing to export - no student data in this session");
+      showToast("Nothing to export - no student data in this session.", "error");
       return;
     }
 
@@ -1162,9 +1164,10 @@ export default function LeetCodeSessionPanel({ squads, assignedStudents, onStude
 
       const stamp = report.generatedAt.toISOString().slice(0, 19).replace(/[:T]/g, "-");
       XLSX.writeFile(workbook, `leetcode-session-report-${stamp}.xlsx`);
+      showToast("Session report downloaded.", "success");
     } catch (err) {
       console.error("Error exporting session report:", err);
-      setError("Failed to export the session report");
+      showToast("Failed to export the session report.", "error");
     } finally {
       setIsExporting(false);
     }
@@ -1596,7 +1599,7 @@ export default function LeetCodeSessionPanel({ squads, assignedStudents, onStude
   // Start session
   const handleStartSession = async () => {
     if (!squads || squads.length === 0) {
-      setError("No squads available to monitor");
+      showToast("No squads available to monitor.", "error");
       return;
     }
 
@@ -1611,7 +1614,7 @@ export default function LeetCodeSessionPanel({ squads, assignedStudents, onStude
         .filter((id) => id !== null && id !== undefined && id !== "");
 
       if (squadIds.length === 0) {
-        setError("No valid squads available to monitor");
+        showToast("No valid squads available to monitor.", "error");
         setIsStarting(false);
         return;
       }
@@ -1649,12 +1652,13 @@ export default function LeetCodeSessionPanel({ squads, assignedStudents, onStude
             notCompleted: result.summary?.notCompletedToday || 0
           }
         ]);
+        showToast("LeetCode session started.", "success");
       } else {
-        setError(result?.error || "Failed to start session");
+        showToast(result?.error || "Failed to start session.", "error");
       }
     } catch (err) {
       console.error("Error starting session:", err);
-      setError("Failed to start session");
+      showToast("Failed to start session.", "error");
     } finally {
       setIsStarting(false);
     }
@@ -1687,12 +1691,13 @@ export default function LeetCodeSessionPanel({ squads, assignedStudents, onStude
         setRetryCount(0);
         retryCountRef.current = 0;
         if (onSessionEndedRef.current) onSessionEndedRef.current();
+        showToast("LeetCode session ended.", "success");
       } else {
-        setError(result?.error || "Failed to end session");
+        showToast(result?.error || "Failed to end session.", "error");
       }
     } catch (err) {
       console.error("Error ending session:", err);
-      setError("Failed to end session");
+      showToast("Failed to end session.", "error");
     } finally {
       setIsStarting(false);
     }

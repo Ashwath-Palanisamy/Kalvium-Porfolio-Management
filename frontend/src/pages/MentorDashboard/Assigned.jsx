@@ -24,6 +24,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import StyledSelect from "./StyledSelect";
+import useToast from "../../components/useToast.js";
 
 // API Services Imported from main.js
 import {
@@ -169,6 +170,7 @@ const clearAssignedCache = () => {
 };
 
 export default function Assigned({ onOpenExceptions }) {
+  const showToast = useToast();
   // Hydrate synchronously from the permanent cache so a refresh keeps the
   // last cron / session-end snapshot instantly (no blank, no re-verify).
   const [assignedStudents, setAssignedStudents] = useState(() => {
@@ -388,9 +390,10 @@ export default function Assigned({ onOpenExceptions }) {
     try {
       await assignStudent(studentUserId, squadId);
       await fetchDashboardData();
+      showToast("Student assigned successfully.", "success");
     } catch (err) {
       console.error("Assign error:", err);
-      alert(err?.response?.data?.message || "Failed to assign student");
+      showToast(err?.response?.data?.message || "Failed to assign student", "error");
     } finally {
       setActionLoadingId(null);
     }
@@ -403,9 +406,10 @@ export default function Assigned({ onOpenExceptions }) {
     try {
       await unassignStudent(studentUserId);
       await fetchDashboardData();
+      showToast("Student unassigned successfully.", "success");
     } catch (err) {
       console.error("Unassign error:", err);
-      alert(err?.response?.data?.message || "Failed to unassign student");
+      showToast(err?.response?.data?.message || "Failed to unassign student", "error");
     } finally {
       setActionLoadingId(null);
     }
@@ -426,9 +430,10 @@ export default function Assigned({ onOpenExceptions }) {
 
       await assignBulkStudents(studentList);
       await fetchDashboardData();
+      showToast(`${studentList.length} student${studentList.length === 1 ? "" : "s"} assigned successfully.`, "success");
     } catch (err) {
       console.error("Bulk assign error:", err);
-      alert("An error occurred during bulk assignment.");
+      showToast("An error occurred during bulk assignment.", "error");
     } finally {
       setBulkAssigning(false);
     }
@@ -463,9 +468,10 @@ export default function Assigned({ onOpenExceptions }) {
     try {
       await unassignBulkStudents(studentUserIds);
       await fetchDashboardData();
+      showToast(`${studentUserIds.length} student${studentUserIds.length === 1 ? "" : "s"} unassigned successfully.`, "success");
     } catch (err) {
       console.error("Bulk unassign error:", err);
-      alert("An error occurred while unassigning students.");
+      showToast("An error occurred while unassigning students.", "error");
     } finally {
       setBulkUnassigning(false);
     }

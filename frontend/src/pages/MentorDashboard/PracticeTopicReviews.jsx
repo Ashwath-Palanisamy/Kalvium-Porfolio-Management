@@ -19,6 +19,7 @@ import {
 } from "../../api/routes/MentorDashboard/practiceTopicReviews.js";
 import * as XLSX from "xlsx";
 import { getTopicProblemIds } from "../../lib/practiceProgress.js";
+import useToast from "../../components/useToast.js";
 import Belt1 from "../studentdashboard/belts/Belt1.jsx";
 import Belt2 from "../studentdashboard/belts/Belt2.jsx";
 import Belt3 from "../studentdashboard/belts/Belt3.jsx";
@@ -175,6 +176,7 @@ function ReviewCard({ request, note, onNoteChange, onDecision, acting }) {
 }
 
 export default function PracticeTopicReviews() {
+  const showToast = useToast();
   const [requests, setRequests] = useState([]);
   const [assignedStudentCount, setAssignedStudentCount] = useState(0);
   const [notes, setNotes] = useState({});
@@ -243,8 +245,9 @@ export default function PracticeTopicReviews() {
             : item
         )
       );
+      showToast(`Topic review ${decision}.`, "success");
     } catch (actionError) {
-      setError(getErrorMessage(actionError));
+      showToast(getErrorMessage(actionError), "error");
     } finally {
       setActingId(null);
     }
@@ -288,7 +291,7 @@ export default function PracticeTopicReviews() {
         </header>
       </section>
 
-      <BeltLevelsImport onError={setError} />
+      <BeltLevelsImport />
 
       {loading ? (
         <div className="topic-reviews-state">Loading topic reviews...</div>
@@ -376,7 +379,8 @@ export default function PracticeTopicReviews() {
   );
 }
 
-function BeltLevelsImport({ onError }) {
+function BeltLevelsImport() {
+  const showToast = useToast();
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -386,14 +390,19 @@ function BeltLevelsImport({ onError }) {
     if (!file) return;
     setUploading(true);
     setResult(null);
-    onError("");
     try {
       const rows = await readBeltLevelRows(file);
       if (!rows.length) throw new Error("The selected file has no data rows.");
       const response = await importStudentBeltLevels(rows);
       setResult(response.results);
+      showToast(
+        response.results.updated.length
+          ? `Updated ${response.results.updated.length} assigned squad members.`
+          : "No assigned squad members were updated. Review the import results.",
+        response.results.updated.length ? "success" : "warning"
+      );
     } catch (error) {
-      onError(getErrorMessage(error));
+      showToast(getErrorMessage(error), "error");
     } finally {
       setUploading(false);
     }

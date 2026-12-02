@@ -5,12 +5,15 @@ import { BrowserRouter } from 'react-router-dom'
 import ScrollToTop from './components/ScrollToTop.jsx'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { ThemeProvider } from './components/ThemeProvider.jsx'
+import { ToastProvider } from './components/ToastProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <ThemeProvider>
-    <BrowserRouter>
-      <ScrollToTop />
-      <App />
-    </BrowserRouter>
+    <ToastProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <App />
+      </BrowserRouter>
+    </ToastProvider>
   </ThemeProvider>
 )

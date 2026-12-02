@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Plus, X, Trash2, Trophy, Award, Shield, Code2, Briefcase, BookOpen, ExternalLink } from "lucide-react";
 import { getAchievements, createAchievement, deleteAchievement } from "../../api/routes/StudentDashboard/profile";
+import useToast from "../../components/useToast.js";
 
 export default function AchievementsTab() {
+  const showToast = useToast();
   const [achievements, setAchievements] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -46,14 +47,12 @@ export default function AchievementsTab() {
   const handleOpenModal = () => {
     setIsModalOpen(true);
     setError(null);
-    setSuccess(null);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setFormData({ title: "", description: "", category: "Certificate", icon: "", externalUrl: "" });
     setError(null);
-    setSuccess(null);
   };
 
   const handleChange = (e) => {
@@ -77,14 +76,14 @@ export default function AchievementsTab() {
 
       if (newAchievement) {
         setAchievements((prev) => [newAchievement, ...prev]);
-        setSuccess("Achievement added successfully!");
         handleCloseModal();
+        showToast("Achievement added successfully.", "success");
       } else {
-        setError("Failed to add achievement. Please try again.");
+        showToast("Failed to add achievement. Please try again.", "error");
       }
     } catch (err) {
       console.error("Error adding achievement:", err);
-      setError("Failed to add achievement. Please try again.");
+      showToast("Failed to add achievement. Please try again.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -97,13 +96,13 @@ export default function AchievementsTab() {
       const result = await deleteAchievement(achievementId);
       if (result) {
         setAchievements((prev) => prev.filter((a) => a.id !== achievementId));
-        setSuccess("Achievement deleted.");
+        showToast("Achievement deleted.", "success");
       } else {
-        setError("Failed to delete achievement.");
+        showToast("Failed to delete achievement.", "error");
       }
     } catch (err) {
       console.error("Error deleting achievement:", err);
-      setError("Failed to delete achievement.");
+      showToast("Failed to delete achievement.", "error");
     }
   };
 
@@ -155,12 +154,6 @@ export default function AchievementsTab() {
       {error && (
         <div className="achievement-error-banner">
           <p>{error}</p>
-        </div>
-      )}
-
-      {success && (
-        <div className="achievement-success-banner">
-          <p>{success}</p>
         </div>
       )}
 
@@ -295,18 +288,6 @@ export default function AchievementsTab() {
                   onChange={handleChange}
                 />
               </div>
-
-              {error && (
-                <div className="modal-error-message">
-                  {error}
-                </div>
-              )}
-
-              {success && (
-                <div className="modal-success-message">
-                  {success}
-                </div>
-              )}
 
               <div className="modal-actions">
                 <button

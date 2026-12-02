@@ -799,18 +799,6 @@ html[data-theme="dark"] .pm-settings-switch-track {
   background: #475569;
 }
 
-html[data-theme="dark"] .error-toast {
-  border-color: #71323e;
-  background: #3b1b24;
-  color: #fecaca;
-}
-
-html[data-theme="dark"] .error-toast.success-toast {
-  border-color: #23614d;
-  background: #12382f;
-  color: #a7f3d0;
-}
-
 html[data-theme="dark"] .dt-icon-wrapper.github-icon {
   background: #3b1b24;
   color: #fca5a5;
@@ -950,8 +938,7 @@ html[data-theme="dark"] .achievements-container .achievement-external-link {
 
 html[data-theme="dark"] :is(
   .achievement-error-banner,
-  .project-error-banner,
-  .modal-error-message
+  .project-error-banner
 ) {
   border-color: #71323e;
   background: #3b1b24;
@@ -959,8 +946,6 @@ html[data-theme="dark"] :is(
 }
 
 html[data-theme="dark"] :is(
-  .achievement-success-banner,
-  .modal-success-message,
   .req-exc-pill.is-accepted,
   .practise-success
 ) {

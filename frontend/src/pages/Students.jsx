@@ -305,7 +305,7 @@ export default function Students() {
       </div>
 
       {/* Students Grid */}
-      <div className="students-grid">
+      <div className="public-students-grid">
         {isLoading
           ? Array.from({
               length: itemsToRenderCount,
