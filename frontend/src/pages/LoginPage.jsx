@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./LoginPage.css";
 import GoogleIcon from "../assets/icons8-google.svg";
@@ -6,11 +6,14 @@ import KalviumLogo from "../assets/kalvium-logo.svg";
 import { supabase } from "../lib/supabase.js";
 import { getUserRole } from "../hooks/useAuthStatus.js";
 import { MENTOR_HOME, STUDENT_HOME } from "../components/AuthGate.jsx";
+import useToast from "../components/useToast.js";
 
 export default function LoginPage() {
-    const [errorMessage, setErrorMessage] = useState("");
-    const [isExiting, setIsExiting] = useState(false);
+    const showToast = useToast();
     const navigate = useNavigate();
+    const showError = useCallback((msg) => {
+        showToast(msg, "error");
+    }, [showToast]);
 
     // Handle OAuth callback
     useEffect(() => {
@@ -68,35 +71,7 @@ export default function LoginPage() {
         };
 
         handleAuthCallback();
-    }, [navigate]);
-
-    useEffect(() => {
-        if (!errorMessage) return;
-
-        setIsExiting(false);
-
-        const displayTimer = setTimeout(() => {
-            setIsExiting(true);
-        }, 10000);
-
-        return () => clearTimeout(displayTimer);
-    }, [errorMessage]);
-
-    useEffect(() => {
-        if (!isExiting) return;
-
-        const exitTimer = setTimeout(() => {
-            setErrorMessage("");
-            setIsExiting(false);
-        }, 400);
-
-        return () => clearTimeout(exitTimer);
-    }, [isExiting]);
-
-    const showError = (msg) => {
-        setIsExiting(false);
-        setErrorMessage(msg);
-    };
+    }, [navigate, showError]);
 
     const handleGoogleLogin = async () => {
         const { error } = await supabase.auth.signInWithOAuth({
@@ -113,15 +88,6 @@ export default function LoginPage() {
 
     return (
         <div className="login">
-            {errorMessage && (
-                <div className={`error-toast ${isExiting ? "slide-out" : ""}`}>
-                    <div className="error-icon-box">!</div>
-                    <span className="error-message-text">
-                        {errorMessage}
-                    </span>
-                </div>
-            )}
-
             <title>Kalvium Portfolio | Profile Manager</title>
 
             <section className="login-left-side">

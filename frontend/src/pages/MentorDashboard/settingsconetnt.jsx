@@ -6,9 +6,11 @@ import {
   saveEmailNotificationPreference,
   saveSquad,
 } from "../../api/routes/MentorDashboard/main.js";
+import useToast from "../../components/useToast.js";
 import "./settingscontent.css";
 
 export default function SettingsContent() {
+  const showToast = useToast();
   const [squads, setSquads] = useState([]);
   const [inputVal, setInputVal] = useState("");
   const [loading, setLoading] = useState(true);
@@ -16,33 +18,6 @@ export default function SettingsContent() {
   const [dailyReportEnabled, setDailyReportEnabled] = useState(null);
   const [preferenceLoadFailed, setPreferenceLoadFailed] = useState(false);
   const [savingPreference, setSavingPreference] = useState(false);
-
-  // Floating Toast States
-  const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState("error"); // "success" | "error"
-  const [isExiting, setIsExiting] = useState(false);
-
-  // Toast Auto-Dismiss Display Timer
-  useEffect(() => {
-    if (!toastMessage) return;
-    const displayTimer = setTimeout(() => setIsExiting(true), 3500);
-    return () => clearTimeout(displayTimer);
-  }, [toastMessage]);
-
-  // Toast Slide-Out Animation Exit Timer
-  useEffect(() => {
-    if (!isExiting) return;
-    const exitTimer = setTimeout(() => {
-      setToastMessage("");
-    }, 400);
-    return () => clearTimeout(exitTimer);
-  }, [isExiting]);
-
-  const showToast = (msg, type = "error") => {
-    setIsExiting(false);
-    setToastType(type);
-    setToastMessage(msg);
-  };
 
   // Fetch squad preferences on load with robust array extraction
   useEffect(() => {
@@ -80,7 +55,7 @@ export default function SettingsContent() {
     }
 
     fetchSquads();
-  }, []);
+  }, [showToast]);
 
   const handleAddSquad = () => {
     const trimmed = inputVal.trim();
@@ -142,20 +117,6 @@ export default function SettingsContent() {
 
   return (
     <div className="settings-container">
-      {/* Toast Notification Popup */}
-      {toastMessage && (
-        <div
-          className={`error-toast ${
-            toastType === "success" ? "success-toast" : ""
-          } ${isExiting ? "slide-out" : ""}`}
-        >
-          <div className="error-icon-box">
-            {toastType === "success" ? "✓" : "!"}
-          </div>
-          <span className="error-message-text">{toastMessage}</span>
-        </div>
-      )}
-
       <header className="settings-header">
         <h1>Settings</h1>
         <p>Manage your mentor profile and account preferences.</p>

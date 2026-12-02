@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Plus, X, Trash2, ExternalLink } from "lucide-react";
 import { getProjects, createProject, deleteProject } from "../../api/routes/StudentDashboard/profile";
+import useToast from "../../components/useToast.js";
 import "./projects.css";
 
 
@@ -69,6 +70,7 @@ function ProjectDescription({ text }) {
 }
 
 export default function Projects() {
+  const showToast = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [projects, setProjects] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -161,12 +163,13 @@ export default function Projects() {
       if (newProject) {
         setProjects((prev) => [newProject, ...prev]);
         handleCloseModal();
+        showToast("Project added successfully.", "success");
       } else {
-        setError("Failed to add project. Please try again.");
+        showToast("Failed to add project. Please try again.", "error");
       }
     } catch (err) {
       console.error("Error adding project:", err);
-      setError("Failed to add project. Please try again.");
+      showToast("Failed to add project. Please try again.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -183,12 +186,13 @@ export default function Projects() {
       const result = await deleteProject(projectId);
       if (result) {
         setProjects((prev) => prev.filter((p) => p.id !== projectId));
+        showToast("Project deleted successfully.", "success");
       } else {
-        setError("Failed to delete project.");
+        showToast("Failed to delete project.", "error");
       }
     } catch (err) {
       console.error("Error deleting project:", err);
-      setError("Failed to delete project.");
+      showToast("Failed to delete project.", "error");
     } finally {
       setIsDeleting(false);
       setProjectToDelete(null);
@@ -357,12 +361,6 @@ export default function Projects() {
                   <Plus size={14} /> Add Team Member
                 </button>
               </div>
-
-              {error && (
-                <div className="modal-error-message">
-                  {error}
-                </div>
-              )}
 
               <div className="modal-actions">
                 <button

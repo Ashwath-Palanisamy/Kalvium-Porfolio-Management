@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { BadgeCheck, Clock, FileWarning, Send, Trash2, XCircle } from "lucide-react";
 import { getMyExceptionRequests, submitExceptionRequest, withdrawExceptionRequest } from "../../api/routes/StudentDashboard/exception";
+import useToast from "../../components/useToast.js";
 import "./RequestException.css";
 
 export default function RequestException() {
+  const showToast = useToast();
   const [reason, setReason] = useState("");
   const [days, setDays] = useState(3);
   const [status, setStatus] = useState({ loading: true, requests: [], latest: null, hasAccepted: false, acceptedUntil: null, hasSquad: true, monthlyUsed: 0, monthlyLimit: 2 });
   const [submitting, setSubmitting] = useState(false);
   const [withdrawingId, setWithdrawingId] = useState(null);
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("");
 
   const MIN_REASON = 10;
   const MAX_REASON = 2000;
@@ -46,35 +46,29 @@ export default function RequestException() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage("");
     if (!hasSquad) {
-      setMessage("You must be assigned to a squad before requesting an exception. Please contact your mentor.");
-      setMessageType("error");
+      showToast("You must be assigned to a squad before requesting an exception. Please contact your mentor.", "error");
       return;
     }
     // A pending or previously rejected request does NOT block a new one — the
     // only hard limit is the monthly quota, so students can retry after a
     // decline or while another request is still awaiting review.
     if (quotaReached) {
-      setMessage(`You have already used all ${monthlyLimit} exception requests this month. The limit resets on the 1st of next month.`);
-      setMessageType("error");
+      showToast(`You have already used all ${monthlyLimit} exception requests this month. The limit resets on the 1st of next month.`, "error");
       return;
     }
     if (trimmedLen < MIN_REASON) {
-      setMessage(`Please give a reason (at least ${MIN_REASON} characters — ${MIN_REASON - trimmedLen} more needed).`);
-      setMessageType("error");
+      showToast(`Please give a reason (at least ${MIN_REASON} characters — ${MIN_REASON - trimmedLen} more needed).`, "error");
       return;
     }
     setSubmitting(true);
     try {
       await submitExceptionRequest(reason.trim(), days);
       setReason("");
-      setMessage(`Request submitted for ${days} day${days === 1 ? "" : "s"}. Your mentor will review it soon.`);
-      setMessageType("success");
+      showToast(`Request submitted for ${days} day${days === 1 ? "" : "s"}. Your mentor will review it soon.`, "success");
       await load();
     } catch (err) {
-      setMessage(err?.response?.data?.error || "Failed to submit request.");
-      setMessageType("error");
+      showToast(err?.response?.data?.error || "Failed to submit request.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -84,15 +78,12 @@ export default function RequestException() {
     if (!id || withdrawingId) return;
     if (!window.confirm("Withdraw this request? Your mentor will no longer see it, and you can submit a corrected one right away.")) return;
     setWithdrawingId(id);
-    setMessage("");
     try {
       await withdrawExceptionRequest(id);
-      setMessage("Request withdrawn. You can submit a corrected request below.");
-      setMessageType("success");
+      showToast("Request withdrawn. You can submit a corrected request below.", "success");
       await load();
     } catch (err) {
-      setMessage(err?.response?.data?.error || "Failed to withdraw request.");
-      setMessageType("error");
+      showToast(err?.response?.data?.error || "Failed to withdraw request.", "error");
     } finally {
       setWithdrawingId(null);
     }
@@ -210,7 +201,6 @@ export default function RequestException() {
         </div>
       </form>
 
-      {message && <p className={`req-exc-message ${messageType}`}>{message}</p>}
       {!status.loading && status.requests.filter((r) => r.status === "pending").length > 0 && (
         <div className="req-exc-pending-list" aria-label="Pending requests">
           <p className="req-exc-pending-title">Awaiting mentor review ({status.requests.filter((r) => r.status === "pending").length})</p>

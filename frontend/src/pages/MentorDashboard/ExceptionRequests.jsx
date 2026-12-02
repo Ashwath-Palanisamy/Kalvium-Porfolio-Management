@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { BadgeCheck, CalendarDays, CheckCircle, Clock, Inbox, User, XCircle, AlertTriangle } from "lucide-react";
 import { getExceptionRequests, approveExceptionRequest, rejectExceptionRequest } from "../../api/routes/Mentor/exception";
+import useToast from "../../components/useToast.js";
 import "./MentorReview.css";
 import "./ExceptionRequests.css";
 
 const ExceptionRequests = () => {
+  const showToast = useToast();
   const [requests, setRequests] = useState([]);
   const [pendingCount, setPendingCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -45,8 +47,9 @@ const ExceptionRequests = () => {
       const wasPending = requests.find((r) => r.id === id)?.status === "pending";
       setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status: action === "approve" ? "approved" : "rejected", mentor_note: note } : r)));
       if (wasPending) setPendingCount((c) => Math.max(0, c - 1));
+      showToast(`Exception request ${action === "approve" ? "approved" : "declined"}.`, "success");
     } catch (err) {
-      setError(err?.response?.data?.error || err.message || "Failed to update");
+      showToast(err?.response?.data?.error || err.message || "Failed to update", "error");
     } finally {
       setActingId(null);
     }

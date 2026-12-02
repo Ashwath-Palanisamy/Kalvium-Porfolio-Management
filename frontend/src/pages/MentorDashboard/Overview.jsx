@@ -6,6 +6,7 @@ import {
   Calendar, FileCode2, Globe, Link2, Download, BadgeCheck,
 } from "lucide-react";
 import StyledSelect from "./StyledSelect";
+import useToast from "../../components/useToast.js";
 
 import { getsquadsOverview } from "../../api/routes/MentorDashboard/main.js";
 import { getGithubStats, getLeetcodeStats, getAllStudents } from "../../api/routes/Public/StudentInfo.js";
@@ -103,6 +104,7 @@ const formatDateTime = (rawTime) => {
 };
 
 export default function Overview() {
+  const showToast = useToast();
   const [students, setStudents] = useState([]);
   const [endpointSquads, setEndpointSquads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -117,9 +119,6 @@ export default function Overview() {
   // Cache to hold lazily-loaded table statistics for E/M/H breakdown
   const [tableStatsCache, setTableStatsCache] = useState({});
 
-  // Rate-limiting toast notification state
-  const [toastMessage, setToastMessage] = useState(null);
-
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [statsData, setStatsData] = useState({ github: null, leetcode: null });
   const [loadingStats, setLoadingStats] = useState(false);
@@ -129,13 +128,6 @@ export default function Overview() {
   // exception window is still open). They must show a "Request accepted" badge
   // instead of being flagged inactive.
   const [activeExceptionIds, setActiveExceptionIds] = useState(() => new Set());
-
-  const triggerToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 5000);
-  };
 
   useEffect(() => {
     const loadData = async () => {
@@ -325,7 +317,7 @@ export default function Overview() {
           const is429 = err?.response?.status === 429 || String(err?.message).includes("429");
           if (is429) {
             if (isMounted) {
-              triggerToast("LeetCode API rate limit reached (429). Automatic fetching paused for remaining profiles.");
+              showToast("LeetCode API rate limit reached (429). Automatic fetching paused for remaining profiles.", "warning");
             }
             break;
           }
@@ -358,7 +350,7 @@ export default function Overview() {
         githubUrl ? getGithubStats(githubUrl).catch(() => ({ error: "Failed to load GitHub" })) : Promise.resolve(null),
         leetcodeUrl ? getLeetcodeStats(leetcodeUrl).catch((err) => {
           if (err?.response?.status === 429) {
-            triggerToast("Rate limit hit! Failed to load modal statistics.");
+            showToast("Rate limit hit. Failed to load modal statistics.", "warning");
           }
           return { error: "Failed to load LeetCode" };
         }) : Promise.resolve(null),
@@ -412,19 +404,6 @@ export default function Overview() {
 
   return (
     <div className="dashboard-layout" style={{ position: "relative" }}>
-      {/* Rate Limit Toast Warning Banner */}
-      {toastMessage && (
-        <div className="toast-warning-banner">
-          <div className="toast-content">
-            <AlertCircle size={18} className="toast-icon" />
-            <span>{toastMessage}</span>
-          </div>
-          <button onClick={() => setToastMessage(null)} className="toast-close-btn">
-            <X size={16} />
-          </button>
-        </div>
-      )}
-
       {/* KPI Stats Bar */}
       <div className="stats-grid">
         <div className={`stat-card ${filterStatus === "all" ? "active-filter" : ""}`} onClick={() => setFilterStatus("all")} style={{ cursor: "pointer" }}>
